@@ -1,0 +1,823 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>منصتي - منصة تواصل متكاملة</title>
+    <!-- Font Awesome للأيقونات -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* ========== التصميم العام ========== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: #0a0a0a;
+            color: #fff;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        #app {
+            height: 100%;
+        }
+
+        .screen {
+            height: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: #0a0a0a;
+        }
+
+        .container {
+            background: #1a1a1a;
+            padding: 2rem;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            text-align: center;
+            width: 90%;
+            max-width: 400px;
+        }
+
+        h1 {
+            color: #ff69b4;
+            margin-bottom: 1rem;
+        }
+
+        .btn {
+            background: #ff69b4;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 30px;
+            font-size: 16px;
+            cursor: pointer;
+            width: 100%;
+            margin: 10px 0;
+            transition: 0.3s;
+            border: 1px solid transparent;
+        }
+
+        .btn:hover {
+            background: #ff1493;
+        }
+
+        .btn.secondary {
+            background: #333;
+            color: #fff;
+        }
+
+        .btn.secondary:hover {
+            background: #444;
+        }
+
+        hr {
+            margin: 20px 0;
+            border: 0.5px solid #333;
+        }
+
+        .small {
+            font-size: 12px;
+            color: #aaa;
+            margin-top: 10px;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            margin: 10px 0;
+            border: 1px solid #333;
+            border-radius: 30px;
+            background: #262626;
+            color: white;
+            outline: none;
+        }
+
+        input:focus {
+            border-color: #ff69b4;
+        }
+
+        .suggestions {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin-top: 10px;
+        }
+
+        .suggestions button {
+            background: #333;
+            border: none;
+            padding: 8px 12px;
+            border-radius: 20px;
+            color: white;
+            cursor: pointer;
+        }
+
+        /* ========== الواجهة الرئيسية ========== */
+        #main-screen {
+            display: flex;
+            padding: 0;
+            align-items: stretch;
+        }
+
+        .sidebar {
+            width: 80px;
+            background: #111;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px 0;
+            gap: 30px;
+            border-right: 1px solid #222;
+        }
+
+        .profile img {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            border: 2px solid #ff69b4;
+        }
+
+        .profile span {
+            display: block;
+            font-size: 12px;
+            margin-top: 5px;
+            color: #aaa;
+        }
+
+        nav ul {
+            list-style: none;
+            padding: 0;
+            width: 100%;
+        }
+
+        nav li {
+            padding: 15px 0;
+            text-align: center;
+            color: #aaa;
+            cursor: pointer;
+            transition: 0.3s;
+            font-size: 20px;
+        }
+
+        nav li.active, nav li:hover {
+            color: #ff69b4;
+            background: #1a1a1a;
+            border-radius: 10px;
+        }
+
+        .logout {
+            background: transparent;
+            color: #ff6b6b;
+            border: 1px solid #ff6b6b;
+            padding: 8px 12px;
+            margin-top: auto;
+        }
+
+        .content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            padding: 20px;
+        }
+
+        .chat-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #222;
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+        }
+
+        .call-icons i {
+            font-size: 20px;
+            margin: 0 10px;
+            color: #aaa;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .call-icons i:hover {
+            color: #ff69b4;
+        }
+
+        .chat-box {
+            flex: 1;
+            background: #ffb6c1;
+            border-radius: 15px;
+            padding: 15px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            color: black;
+        }
+
+        .message {
+            max-width: 70%;
+            padding: 8px 12px;
+            border-radius: 18px;
+            word-wrap: break-word;
+        }
+
+        .my-message {
+            background: #ff69b4;
+            color: white;
+            align-self: flex-end;
+        }
+
+        .other-message {
+            background: #e0e0e0;
+            color: black;
+            align-self: flex-start;
+        }
+
+        .chat-input {
+            display: flex;
+            align-items: center;
+            background: #1a1a1a;
+            border-radius: 30px;
+            padding: 5px 15px;
+            margin-top: 20px;
+        }
+
+        .chat-input input {
+            flex: 1;
+            background: transparent;
+            border: none;
+            margin: 0;
+            color: white;
+        }
+
+        .chat-input i {
+            color: #aaa;
+            font-size: 20px;
+            margin: 0 5px;
+            cursor: pointer;
+        }
+
+        .chat-input i:hover {
+            color: #ff69b4;
+        }
+
+        .live-btn {
+            background: linear-gradient(45deg, #ff69b4, #ff1493);
+            color: white;
+            border: none;
+            padding: 15px;
+            border-radius: 30px;
+            font-size: 18px;
+            margin-top: 20px;
+            cursor: pointer;
+            transition: 0.3s;
+            font-weight: bold;
+        }
+
+        .live-btn:hover {
+            transform: scale(1.05);
+        }
+
+        /* ========== غرفة يوتيوب (داخل نفس الصفحة) ========== */
+        #youtube-room-screen {
+            display: none;
+            flex-direction: column;
+            height: 100%;
+            padding: 20px;
+        }
+
+        #youtube-player {
+            width: 100%;
+            aspect-ratio: 16/9;
+            background: black;
+            border-radius: 10px;
+        }
+
+        .controls {
+            display: flex;
+            gap: 10px;
+            margin: 20px 0;
+            flex-wrap: wrap;
+        }
+
+        .controls input {
+            flex: 1;
+        }
+
+        .controls button {
+            padding: 10px 20px;
+            background: #ff69b4;
+            border: none;
+            border-radius: 30px;
+            color: white;
+            cursor: pointer;
+        }
+
+        .invite-link {
+            display: flex;
+            gap: 10px;
+            background: #1a1a1a;
+            padding: 10px;
+            border-radius: 30px;
+            align-items: center;
+            margin: 10px 0;
+        }
+
+        .invite-link input {
+            flex: 1;
+            margin: 0;
+        }
+
+        .btn-small {
+            padding: 8px 15px;
+            background: #333;
+            color: white;
+            border: none;
+            border-radius: 20px;
+            cursor: pointer;
+        }
+
+        .back-btn {
+            margin-top: 20px;
+            background: #333;
+        }
+
+        /* ========== التجاوب مع الجوال ========== */
+        @media (max-width: 768px) {
+            .sidebar {
+                width: 60px;
+            }
+            .profile span {
+                display: none;
+            }
+            nav li {
+                font-size: 18px;
+            }
+            .content {
+                padding: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="app">
+        <!-- شاشة تسجيل الدخول -->
+        <div id="login-screen" class="screen">
+            <div class="container">
+                <h1><i class="fas fa-comments"></i> منصتي</h1>
+                <p>تواصل مع أصدقاءك بطرق مبتكرة</p>
+                <button id="google-login" class="btn"><i class="fab fa-google"></i> تسجيل الدخول بجوجل</button>
+                <hr>
+                <p class="small">(رقم الهاتف غير مفعل في هذه النسخة)</p>
+            </div>
+        </div>
+
+        <!-- شاشة اختيار اسم المستخدم -->
+        <div id="username-screen" class="screen" style="display: none;">
+            <div class="container">
+                <h2>اختر اسم المستخدم</h2>
+                <input type="text" id="username-input" placeholder="اسم المستخدم (3 أحرف أو أكثر)">
+                <button id="save-username" class="btn">حفظ</button>
+                <div id="suggested-usernames" class="suggestions"></div>
+            </div>
+        </div>
+
+        <!-- التطبيق الرئيسي (الشات) -->
+        <div id="main-screen" class="screen" style="display: none;">
+            <div class="sidebar">
+                <div class="profile">
+                    <img id="profile-pic" src="https://via.placeholder.com/50" alt="profile">
+                    <span id="profile-name">مستخدم</span>
+                </div>
+                <nav>
+                    <ul>
+                        <li class="active"><i class="fas fa-comment-dots"></i> الشات</li>
+                        <li><i class="fas fa-users"></i> القروبات</li>
+                        <li><i class="fas fa-user-friends"></i> الأصدقاء</li>
+                        <li><i class="fas fa-cog"></i> الإعدادات</li>
+                    </ul>
+                </nav>
+                <button id="logout-btn" class="btn logout"><i class="fas fa-sign-out-alt"></i> تسجيل خروج</button>
+            </div>
+            <div class="content">
+                <div class="chat-header">
+                    <h2>الشات العام</h2>
+                    <div class="call-icons">
+                        <i class="fas fa-phone" onclick="startCall('audio')" title="اتصال صوتي"></i>
+                        <i class="fas fa-video" onclick="startCall('video')" title="اتصال فيديو"></i>
+                        <i class="fas fa-tv" onclick="openYouTubeRoom()" title="غرفة يوتيوب"></i>
+                    </div>
+                </div>
+                <div id="chat-box" class="chat-box"></div>
+                <div class="chat-input">
+                    <input type="text" id="message-input" placeholder="اكتب رسالة...">
+                    <i class="fas fa-paper-plane" onclick="sendMessage()"></i>
+                    <i class="fas fa-smile" onclick="alert('الملصقات قيد التطوير')"></i>
+                    <i class="fas fa-plus" onclick="alert('إرفاق ملفات قيد التطوير')"></i>
+                </div>
+                <button id="live-button" class="live-btn" onclick="alert('البث المباشر قيد التطوير')"><i class="fas fa-broadcast-tower"></i> ابدأ بث مباشر</button>
+            </div>
+        </div>
+
+        <!-- شاشة غرفة يوتيوب (تظهر بدلاً من الرئيسية) -->
+        <div id="youtube-room-screen" class="screen">
+            <div style="width: 100%; max-width: 1200px; margin: auto;">
+                <h1><i class="fas fa-tv"></i> غرفة يوتيوب</h1>
+                <div id="youtube-player"></div>
+                
+                <div class="controls">
+                    <input type="text" id="video-url" placeholder="أدخل رابط يوتيوب">
+                    <button id="load-video"><i class="fas fa-play"></i> تحميل</button>
+                    <button id="play-pause"><i class="fas fa-pause"></i> إيقاف</button>
+                </div>
+
+                <div class="invite-link">
+                    <span>رابط الدعوة:</span>
+                    <input type="text" id="room-link" readonly>
+                    <button class="btn-small" id="copy-link">نسخ</button>
+                </div>
+
+                <div class="chat-box" id="youtube-chat-box" style="height: 200px;"></div>
+                <div class="chat-input">
+                    <input type="text" id="youtube-msg-input" placeholder="رسالة في الغرفة...">
+                    <i class="fas fa-paper-plane" onclick="sendYouTubeMessage()"></i>
+                </div>
+
+                <button onclick="closeYouTubeRoom()" class="btn back-btn">العودة للرئيسية</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+    <!-- YouTube API -->
+    <script src="https://www.youtube.com/iframe_api"></script>
+
+    <script>
+        // ========== إعدادات Firebase (عدل القيم التالية بمعلومات مشروعك) ==========
+        const firebaseConfig = {
+            apiKey: "YOUR_API_KEY",
+            authDomain: "YOUR_AUTH_DOMAIN",
+            projectId: "YOUR_PROJECT_ID",
+            storageBucket: "YOUR_STORAGE_BUCKET",
+            messagingSenderId: "YOUR_MESSAGING_SENDER_ID",
+            appId: "YOUR_APP_ID"
+        };
+
+        // تهيئة Firebase
+        firebase.initializeApp(firebaseConfig);
+        const auth = firebase.auth();
+        const db = firebase.firestore();
+
+        // ========== المتغيرات العامة ==========
+        let currentUser = null;
+        let currentRoomId = 'general'; // غرفة يوتيوب ثابتة للتجربة
+        let player; // مشغل يوتيوب
+        let isHost = false; // هل المستخدم هو المضيف في غرفة يوتيوب؟
+
+        // عناصر DOM
+        const loginScreen = document.getElementById('login-screen');
+        const usernameScreen = document.getElementById('username-screen');
+        const mainScreen = document.getElementById('main-screen');
+        const youtubeRoomScreen = document.getElementById('youtube-room-screen');
+        const profilePic = document.getElementById('profile-pic');
+        const profileName = document.getElementById('profile-name');
+        const chatBox = document.getElementById('chat-box');
+        const messageInput = document.getElementById('message-input');
+        const youtubeChatBox = document.getElementById('youtube-chat-box');
+        const youtubeMsgInput = document.getElementById('youtube-msg-input');
+        const roomLinkInput = document.getElementById('room-link');
+
+        // ========== التحقق من حالة تسجيل الدخول ==========
+        auth.onAuthStateChanged(user => {
+            if (user) {
+                currentUser = user;
+                checkUsername();
+            } else {
+                showLoginScreen();
+            }
+        });
+
+        function showLoginScreen() {
+            loginScreen.style.display = 'flex';
+            usernameScreen.style.display = 'none';
+            mainScreen.style.display = 'none';
+            youtubeRoomScreen.style.display = 'none';
+        }
+
+        // ========== تسجيل الدخول بجوجل ==========
+        document.getElementById('google-login').addEventListener('click', () => {
+            const provider = new firebase.auth.GoogleAuthProvider();
+            auth.signInWithPopup(provider).catch(error => {
+                alert('خطأ في تسجيل الدخول: ' + error.message);
+            });
+        });
+
+        // ========== التحقق من وجود اسم مستخدم ==========
+        function checkUsername() {
+            db.collection('users').doc(currentUser.uid).get().then(doc => {
+                if (doc.exists && doc.data().username) {
+                    loadMainApp(doc.data());
+                } else {
+                    loginScreen.style.display = 'none';
+                    usernameScreen.style.display = 'flex';
+                    suggestUsernames();
+                }
+            });
+        }
+
+        // اقتراح أسماء
+        function suggestUsernames() {
+            const suggestionsDiv = document.getElementById('suggested-usernames');
+            suggestionsDiv.innerHTML = '';
+            const baseName = currentUser.displayName?.split(' ')[0] || 'user';
+            const suggestions = [
+                baseName + Math.floor(Math.random()*100),
+                baseName + '_' + Math.floor(Math.random()*1000),
+                'member' + Math.floor(Math.random()*1000)
+            ];
+            suggestions.forEach(name => {
+                const btn = document.createElement('button');
+                btn.textContent = name;
+                btn.onclick = () => {
+                    document.getElementById('username-input').value = name;
+                };
+                suggestionsDiv.appendChild(btn);
+            });
+        }
+
+        // حفظ اسم المستخدم
+        document.getElementById('save-username').addEventListener('click', () => {
+            const username = document.getElementById('username-input').value.trim();
+            if (username.length >= 3) {
+                db.collection('users').doc(currentUser.uid).set({
+                    username: username,
+                    email: currentUser.email,
+                    photoURL: currentUser.photoURL,
+                    createdAt: firebase.firestore.FieldValue.serverTimestamp()
+                }).then(() => {
+                    loadMainApp({ username, photoURL: currentUser.photoURL });
+                }).catch(error => {
+                    alert('خطأ: ' + error.message);
+                });
+            } else {
+                alert('اسم المستخدم يجب أن يكون 3 أحرف على الأقل');
+            }
+        });
+
+        // تحميل التطبيق الرئيسي
+        function loadMainApp(userData) {
+            loginScreen.style.display = 'none';
+            usernameScreen.style.display = 'none';
+            mainScreen.style.display = 'flex';
+            youtubeRoomScreen.style.display = 'none';
+
+            profilePic.src = userData.photoURL || 'https://via.placeholder.com/50';
+            profileName.textContent = userData.username || currentUser.displayName || 'مستخدم';
+
+            listenToMessages();
+        }
+
+        // تسجيل الخروج
+        document.getElementById('logout-btn').addEventListener('click', () => {
+            auth.signOut().then(() => {
+                window.location.reload();
+            });
+        });
+
+        // ========== الشات العام ==========
+        function sendMessage() {
+            const text = messageInput.value.trim();
+            if (text && currentUser) {
+                db.collection('rooms').doc('general').collection('messages').add({
+                    text: text,
+                    uid: currentUser.uid,
+                    username: profileName.textContent,
+                    photo: profilePic.src,
+                    timestamp: firebase.firestore.FieldValue.serverTimestamp()
+                }).then(() => {
+                    messageInput.value = '';
+                }).catch(error => {
+                    alert('فشل الإرسال: ' + error.message);
+                });
+            }
+        }
+
+        function listenToMessages() {
+            db.collection('rooms').doc('general').collection('messages')
+                .orderBy('timestamp', 'desc')
+                .limit(50)
+                .onSnapshot(snapshot => {
+                    chatBox.innerHTML = '';
+                    snapshot.forEach(doc => {
+                        const msg = doc.data();
+                        const div = document.createElement('div');
+                        div.className = `message ${msg.uid === currentUser.uid ? 'my-message' : 'other-message'}`;
+                        div.textContent = msg.text;
+                        chatBox.appendChild(div);
+                    });
+                    // التمرير للأسفل
+                    chatBox.scrollTop = chatBox.scrollHeight;
+                });
+        }
+
+        // ========== غرفة يوتيوب ==========
+        function openYouTubeRoom() {
+            mainScreen.style.display = 'none';
+            youtubeRoomScreen.style.display = 'flex';
+            initYouTubeRoom();
+        }
+
+        function closeYouTubeRoom() {
+            youtubeRoomScreen.style.display = 'none';
+            mainScreen.style.display = 'flex';
+            // تدمير المشغل لإيقاف الفيديو
+            if (player && player.destroy) player.destroy();
+        }
+
+        function initYouTubeRoom() {
+            // تحديد رابط الغرفة (يمكن جعله ديناميكيًا)
+            const roomLink = window.location.href.split('#')[0] + '#youtube';
+            roomLinkInput.value = roomLink;
+
+            db.collection('youtubeRooms').doc(currentRoomId).get().then(doc => {
+                if (!doc.exists) {
+                    // إنشاء الغرفة كأول مستخدم (المضيف)
+                    db.collection('youtubeRooms').doc(currentRoomId).set({
+                        host: currentUser.uid,
+                        videoId: 'dQw4w9WgXcQ', // فيديو افتراضي
+                        currentTime: 0,
+                        isPlaying: false
+                    });
+                    isHost = true;
+                } else {
+                    isHost = (doc.data().host === currentUser.uid);
+                }
+                // مشغل يوتيوب سيتم إنشاؤه بواسطة API
+                if (typeof YT !== 'undefined' && YT.Player) {
+                    createPlayer();
+                } else {
+                    // انتظر تحميل API
+                    window.onYouTubeIframeAPIReady = createPlayer;
+                }
+                // الاستماع لتغييرات الغرفة
+                listenToRoomChanges();
+                // الاستماع لرسائل الغرفة
+                listenToYouTubeMessages();
+            });
+        }
+
+        function createPlayer() {
+            player = new YT.Player('youtube-player', {
+                height: '400',
+                width: '100%',
+                videoId: 'dQw4w9WgXcQ',
+                events: {
+                    'onReady': onPlayerReady,
+                    'onStateChange': onPlayerStateChange
+                }
+            });
+        }
+
+        function onPlayerReady(event) {
+            db.collection('youtubeRooms').doc(currentRoomId).get().then(doc => {
+                if (doc.exists) {
+                    const data = doc.data();
+                    player.cueVideoById(data.videoId);
+                    if (data.isPlaying) {
+                        player.seekTo(data.currentTime);
+                        player.playVideo();
+                    } else {
+                        player.seekTo(data.currentTime);
+                        player.pauseVideo();
+                    }
+                }
+            });
+        }
+
+        function onPlayerStateChange(event) {
+            if (!isHost) return; // فقط المضيف يحدث الحالة
+            if (event.data === YT.PlayerState.PLAYING) {
+                db.collection('youtubeRooms').doc(currentRoomId).update({
+                    isPlaying: true,
+                    currentTime: player.getCurrentTime()
+                });
+            } else if (event.data === YT.PlayerState.PAUSED) {
+                db.collection('youtubeRooms').doc(currentRoomId).update({
+                    isPlaying: false,
+                    currentTime: player.getCurrentTime()
+                });
+            }
+        }
+
+        function listenToRoomChanges() {
+            db.collection('youtubeRooms').doc(currentRoomId).onSnapshot(doc => {
+                if (doc.exists) {
+                    const data = doc.data();
+                    if (!isHost && player) {
+                        if (data.isPlaying && player.getPlayerState() !== 1) {
+                            player.seekTo(data.currentTime);
+                            player.playVideo();
+                        } else if (!data.isPlaying && player.getPlayerState() !== 2) {
+                            player.seekTo(data.currentTime);
+                            player.pauseVideo();
+                        }
+                    }
+                }
+            });
+        }
+
+        function listenToYouTubeMessages() {
+            db.collection('youtubeRooms').doc(currentRoomId).collection('messages')
+                .orderBy('timestamp')
+                .limit(50)
+                .onSnapshot(snapshot => {
+                    youtubeChatBox.innerHTML = '';
+                    snapshot.forEach(doc => {
+                        const msg = doc.data();
+                        const div = document.createElement('div');
+                        div.textContent = msg.username + ': ' + msg.text;
+                        youtubeChatBox.appendChild(div);
+                    });
+                    youtubeChatBox.scrollTop = youtubeChatBox.scrollHeight;
+                });
+        }
+
+        // تحميل فيديو جديد في غرفة يوتيوب
+        document.getElementById('load-video').addEventListener('click', () => {
+            if (!isHost) {
+                alert('فقط المضيف يمكنه تغيير الفيديو');
+                return;
+            }
+            const url = document.getElementById('video-url').value.trim();
+            let videoId = extractVideoId(url);
+            if (videoId) {
+                player.loadVideoById(videoId);
+                db.collection('youtubeRooms').doc(currentRoomId).update({ videoId: videoId });
+            } else {
+                alert('رابط يوتيوب غير صالح');
+            }
+        });
+
+        function extractVideoId(url) {
+            const regExp = /^.*(youtu.be\/|v\/|u\/\w\/|embed\/|watch\?v=|&v=)([^#&?]*).*/;
+            const match = url.match(regExp);
+            return (match && match[2].length === 11) ? match[2] : null;
+        }
+
+        // تشغيل/إيقاف
+        document.getElementById('play-pause').addEventListener('click', () => {
+            if (!isHost) {
+                alert('فقط المضيف يمكنه التحكم');
+                return;
+            }
+            if (player.getPlayerState() === 1) {
+                player.pauseVideo();
+            } else {
+                player.playVideo();
+            }
+        });
+
+        // إرسال رسالة في غرفة يوتيوب
+        function sendYouTubeMessage() {
+            const text = youtubeMsgInput.value.trim();
+            if (text && currentUser) {
+                db.collection('youtubeRooms').doc(currentRoomId).collection('messages').add({
+                    text: text,
+                    uid: currentUser.uid,
+                    username: profileName.textContent,
+                    timestamp: firebase.firestore.FieldValue.serverTimestamp()
+                });
+                youtubeMsgInput.value = '';
+            }
+        }
+
+        // نسخ رابط الدعوة
+        document.getElementById('copy-link').addEventListener('click', () => {
+            roomLinkInput.select();
+            document.execCommand('copy');
+            alert('تم نسخ الرابط');
+        });
+
+        // ========== دوال عامة للاستخدام من HTML ==========
+        window.sendMessage = sendMessage;
+        window.startCall = (type) => {
+            if (type === 'youtube') {
+                openYouTubeRoom();
+            } else {
+                alert('المكالمات الصوتية والمرئية قيد التطوير. حالياً يمكنك استخدام غرفة يوتيوب.');
+            }
+        };
+        window.openYouTubeRoom = openYouTubeRoom;
+        window.closeYouTubeRoom = closeYouTubeRoom;
+        window.sendYouTubeMessage = sendYouTubeMessage;
+    </script>
+</body>
+</html>
